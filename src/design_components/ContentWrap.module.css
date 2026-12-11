@@ -1,0 +1,6 @@
+.wrap {
+  box-sizing: border-box;
+  margin: auto;
+  max-width: var(--max-width-content);
+  padding: var(--spacing-xl) var(--spacing-lg) var(--spacing-xxl);
+}

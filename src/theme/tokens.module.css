@@ -1,0 +1,71 @@
+/* Single source of truth for design tokens. Do not rename without updating the :export alias. */
+:root {
+  --color-text-primary: #001141;
+  --color-text-secondary: #4d5667;
+  --color-text-tertiary: #7a869a;
+  --color-text-white: #ffffff;
+  --color-text-danger: #b71c1c;
+  --color-fill-brand: #0f62fe;
+  --color-fill-brand-hover: #0043ce;
+  --color-fill-dark-blue: #001141;
+  --color-fill-gray: #f1f2f6;
+  --color-fill-gray-hover: #e6e8ef;
+  --color-fill-gray-lightest: #f1f2f6;
+  --color-fill-white: #ffffff;
+  --color-border-brand: #0f62fe;
+  --color-border-gray: #cad1de;
+  --color-border-danger: #e32c1e;
+
+  --font-family:
+    -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+
+  --font-size-heading-1: 28px;
+  --font-size-heading-2: 24px;
+  --font-size-heading-3: 20px;
+
+  --font-size-text-base: 16px;
+  --font-size-text-small: 14px;
+
+  --font-weight-heading-1: 700;
+  --font-weight-heading-2: 600;
+  --font-weight-heading-3: 500;
+
+  --font-weight-text-base: 400;
+  --font-weight-text-alternative: 500;
+
+  --spacing-xs: 4px;
+  --spacing-sm: 8px;
+  --spacing-md: 12px;
+  --spacing-lg: 16px;
+  --spacing-xl: 24px;
+  --spacing-xxl: 48px;
+
+  --max-width-content: 760px;
+
+  --radius-button: 100px;
+  --radius-input: 4px;
+  --radius-menu: 8px;
+  --radius-card: 16px;
+
+  --shadow-card: 0 1px 2px rgba(0, 17, 65, 0.05);
+  --shadow-menu: 0 4px 16px rgba(0, 17, 65, 0.18);
+}
+
+/* Bridge to TypeScript: `import tokens from './theme/tokens.module.css'`. Values are `var()` references. */
+:export {
+  colorTextPrimary: var(--color-text-primary);
+  colorTextSecondary: var(--color-text-secondary);
+  colorTextTertiary: var(--color-text-tertiary);
+  colorTextWhite: var(--color-text-white);
+  colorTextDanger: var(--color-text-danger);
+  colorFillBrand: var(--color-fill-brand);
+  colorFillBrandHover: var(--color-fill-brand-hover);
+  colorFillDarkBlue: var(--color-fill-dark-blue);
+  colorFillGray: var(--color-fill-gray);
+  colorFillGrayHover: var(--color-fill-gray-hover);
+  colorFillGrayLightest: var(--color-fill-gray-lightest);
+  colorFillWhite: var(--color-fill-white);
+  colorBorderBrand: var(--color-border-brand);
+  colorBorderGray: var(--color-border-gray);
+  colorBorderDanger: var(--color-border-danger);
+}

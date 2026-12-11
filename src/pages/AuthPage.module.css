@@ -1,0 +1,51 @@
+.page {
+  line-height: 1.5;
+  margin: 0 auto;
+  max-width: 440px;
+}
+
+.logo {
+  display: block;
+  height: 32px;
+  margin: 0 auto var(--spacing-xl);
+  width: auto;
+}
+
+.heading {
+  font-size: var(--font-size-heading-3);
+  font-weight: var(--font-weight-heading-1);
+}
+
+.intro,
+.switchPrompt {
+  color: var(--color-text-secondary);
+  font-size: var(--font-size-text-small);
+}
+
+.intro {
+  margin: var(--spacing-sm) 0 var(--spacing-xl);
+}
+
+.switchPrompt {
+  margin-top: var(--spacing-lg);
+  text-align: center;
+}
+
+.link {
+  color: var(--color-fill-brand);
+  font-weight: var(--font-weight-text-alternative);
+}
+
+.link:hover {
+  text-decoration: underline;
+}
+
+.arrow {
+  margin-inline-start: var(--spacing-sm);
+}
+
+@media (max-width: 480px) {
+  .page .card {
+    padding: var(--spacing-lg);
+  }
+}
