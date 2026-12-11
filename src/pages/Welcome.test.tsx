@@ -1,6 +1,8 @@
 import {render, screen} from '@testing-library/react';
-import '../i18n/i18n';
+
 import {Welcome} from './Welcome';
+
+import '../i18n/i18n';
 
 test('renders the welcome message', () => {
   render(<Welcome />);

@@ -4,15 +4,25 @@
     "plugin:react-hooks/recommended",
     "prettier"
   ],
+  "plugins": ["simple-import-sort"],
   "rules": {
     "arrow-body-style": "warn",
+    "curly": "error",
     "dot-notation": "warn",
+    "eqeqeq": ["error", "always", {"null": "ignore"}],
+    "max-len": ["error", {"code": 160}],
     "no-var": "error",
     "no-debugger": "error",
     "no-duplicate-imports": "error",
     "object-shorthand": "warn",
     "prefer-arrow-callback": "warn",
-    "prefer-const": "warn",
+    "prefer-const": "error",
+    "simple-import-sort/imports": [
+      "error",
+      {
+        "groups": [["^node:"], ["^@?\\w"], ["^"], ["^\\."], [".+\\u0000$"], ["^\\u0000"]]
+      }
+    ],
     "@typescript-eslint/camelcase": "off"
   },
   "overrides": [
@@ -30,6 +40,12 @@
     {
       "files": "*.{ts,tsx}",
       "rules": {
+        "@typescript-eslint/consistent-type-imports": [
+          "error",
+          {
+            "fixStyle": "inline-type-imports"
+          }
+        ],
         "@typescript-eslint/no-explicit-any": "off",
         "@typescript-eslint/explicit-member-accessibility": "off",
         "@typescript-eslint/explicit-function-return-type": "off",
@@ -44,6 +60,15 @@
           }
         ],
         "@typescript-eslint/ban-ts-comment": "off"
+      }
+    },
+    {
+      "files": "src/**/*.{ts,tsx}",
+      "parserOptions": {
+        "projectService": true
+      },
+      "rules": {
+        "@typescript-eslint/no-floating-promises": "error"
       }
     }
   ]
