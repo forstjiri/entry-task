@@ -1,11 +1,11 @@
 import {Helmet} from 'react-helmet-async';
 import {useTranslation} from 'react-i18next';
-import {Route, Routes} from 'react-router';
+import {Navigate, Route, Routes} from 'react-router';
 
 import {Card} from './design_components/Card';
 import {ContentWrap} from './design_components/ContentWrap';
+import {AuthPage} from './pages/AuthPage';
 import {ComponentList} from './pages/ComponentList';
-import {Welcome} from './pages/Welcome';
 
 function App() {
   const {i18n, t} = useTranslation();
@@ -22,7 +22,9 @@ function App() {
 
       <ContentWrap>
         <Routes>
-          <Route path="/" element={<Welcome />} />
+          <Route path="/" element={<Navigate to="/login" replace />} />
+          <Route path="/login" element={<AuthPage key="login" mode="login" />} />
+          <Route path="/register" element={<AuthPage key="register" mode="register" />} />
           <Route path="/components" element={<ComponentList />} />
           <Route
             path="*"
