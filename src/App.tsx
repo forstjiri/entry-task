@@ -1,5 +1,6 @@
 import {Helmet} from 'react-helmet-async';
 import {useTranslation} from 'react-i18next';
+import {Route, Routes} from 'react-router';
 
 import {Card} from './design_components/Card';
 import {ContentWrap} from './design_components/ContentWrap';
@@ -20,7 +21,18 @@ function App() {
       </Helmet>
 
       <ContentWrap>
-        {window.location.pathname === '/components' ? <ComponentList /> : <Welcome />}
+        <Routes>
+          <Route path="/" element={<Welcome />} />
+          <Route path="/components" element={<ComponentList />} />
+          <Route
+            path="*"
+            element={
+              <Card>
+                <h1>{t('notFound.heading')}</h1>
+              </Card>
+            }
+          />
+        </Routes>
       </ContentWrap>
     </>
   );

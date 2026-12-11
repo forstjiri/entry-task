@@ -1,5 +1,6 @@
 {
   "app.title": "Zentask",
   "app.description": "Zentask — full-stack entry task.",
+  "notFound.heading": "404 — Page not found",
   "welcome.message": "Welcome to Zentask"
 }
