@@ -1,5 +1,9 @@
 import {Helmet} from 'react-helmet-async';
 import {useTranslation} from 'react-i18next';
+
+import {Card} from './design_components/Card';
+import {ContentWrap} from './design_components/ContentWrap';
+import {ComponentList} from './pages/ComponentList';
 import {Welcome} from './pages/Welcome';
 
 function App() {
@@ -15,10 +19,9 @@ function App() {
         <meta name="description" content={t('app.description')} />
       </Helmet>
 
-      {/*
-       * start from here
-       */}
-      <Welcome />
+      <ContentWrap>
+        {window.location.pathname === '/components' ? <ComponentList /> : <Welcome />}
+      </ContentWrap>
     </>
   );
 }

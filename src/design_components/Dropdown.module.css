@@ -1,0 +1,18 @@
+.dropdown {
+  position: relative;
+}
+
+.panel {
+  border-radius: var(--radius-menu);
+  box-shadow: var(--shadow-menu);
+  color: var(--color-text-primary);
+  padding: var(--spacing-xs);
+  position-area: block-end inline-end;
+  z-index: 1;
+}
+
+.list {
+  display: grid;
+  gap: 2px;
+  list-style: none;
+}
