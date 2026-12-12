@@ -11,7 +11,8 @@
     "symfony/console": "8.2.*",
     "symfony/framework-bundle": "8.2.*",
     "symfony/uid": "8.2.*",
-    "symfony/yaml": "8.2.*"
+    "symfony/yaml": "8.2.*",
+    "zircote/swagger-php": "^6.0"
   },
   "autoload": {
     "psr-4": {
@@ -25,6 +26,9 @@
     "sort-packages": true
   },
   "require-dev": {
+    "nelmio/api-doc-bundle": "^5.14",
+    "symfony/asset": "8.2.*",
+    "symfony/twig-bundle": "8.2.*",
     "symfony/web-profiler-bundle": "8.2.*"
   }
 }
