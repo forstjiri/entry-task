@@ -1,5 +1,6 @@
 import {type ComponentProps, createElement} from 'react';
 
+import {type Alert} from './Alert';
 import {Dropdown} from './Dropdown';
 import {TextInput} from './TextInput';
 import {TodoItem} from './TodoItem';
@@ -13,6 +14,7 @@ import type {Textarea} from './Textarea';
 import type {TodoWrap} from './TodoWrap';
 
 type ComponentDefaults = {
+  Alert: ComponentProps<typeof Alert>;
   Button: ComponentProps<typeof Button>;
   Card: ComponentProps<typeof Card>;
   Checkbox: ComponentProps<typeof Checkbox>;
@@ -32,11 +34,10 @@ const previewTodo = (completed: boolean, title: string, identifier: string) =>
       trigger: '⋮',
       triggerLabel: 'Todo actions',
       items: [
-        {value: 'complete', label: 'Complete'},
-        {value: 'edit', label: 'Edit'},
-        {value: 'delete', label: 'Delete', variant: 'danger'},
+        {value: 'complete', label: 'Complete', onSelect: () => {}},
+        {value: 'edit', label: 'Edit', onSelect: () => {}},
+        {value: 'delete', label: 'Delete', onSelect: () => {}, variant: 'danger'},
       ],
-      onSelect: () => {},
     }),
     checkboxLabel: `Toggle ${title}`,
     completed,
@@ -48,6 +49,7 @@ const previewTodo = (completed: boolean, title: string, identifier: string) =>
   });
 
 export const componentDefaults = {
+  Alert: {children: 'Error message', type: 'error'},
   Button: {children: 'Button'},
   Card: {children: 'Card content'},
   Checkbox: {'aria-label': 'Checkbox preview', checked: true, onChange: () => {}},
@@ -55,9 +57,9 @@ export const componentDefaults = {
     trigger: '⋮',
     triggerLabel: 'Todo actions',
     items: [
-      {value: 'complete', label: 'Complete'},
-      {value: 'edit', label: 'Edit'},
-      {value: 'delete', label: 'Delete', variant: 'danger'},
+      {value: 'complete', label: 'Complete', onSelect: () => {}},
+      {value: 'edit', label: 'Edit', onSelect: () => {}},
+      {value: 'delete', label: 'Delete', onSelect: () => {}, variant: 'danger'},
     ],
   },
   FormField: {
@@ -85,11 +87,10 @@ export const componentDefaults = {
       trigger: '⋮',
       triggerLabel: 'Todo actions',
       items: [
-        {value: 'complete', label: 'Complete'},
-        {value: 'edit', label: 'Edit'},
-        {value: 'delete', label: 'Delete', variant: 'danger'},
+        {value: 'complete', label: 'Complete', onSelect: () => {}},
+        {value: 'edit', label: 'Edit', onSelect: () => {}},
+        {value: 'delete', label: 'Delete', onSelect: () => {}, variant: 'danger'},
       ],
-      onSelect: () => {},
     }),
     checkboxLabel: 'Toggle todo',
     completed: false,

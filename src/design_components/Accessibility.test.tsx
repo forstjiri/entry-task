@@ -1,5 +1,6 @@
 import {fireEvent, render, screen} from '@testing-library/react';
 
+import {Alert} from './Alert';
 import {Dropdown} from './Dropdown';
 import {FormField} from './FormField';
 import {PasswordInput} from './PasswordInput';
@@ -7,6 +8,11 @@ import {TodoItem} from './TodoItem';
 
 jest.mock('../assets/icons/icon-hide.svg', () => 'hide.svg');
 jest.mock('../assets/icons/icon-show.svg', () => 'show.svg');
+
+test('Alert exposes error feedback with an alert role', () => {
+  render(<Alert type="error">Something went wrong</Alert>);
+  expect(screen.getByRole('alert')).toHaveTextContent('Something went wrong');
+});
 
 test('Required field associates its label and error with the control', () => {
   render(
@@ -27,8 +33,7 @@ test('Dropdown selects an action and returns focus to its trigger', () => {
   const onSelect = jest.fn();
   render(
     <Dropdown
-      items={[{value: 'remove', label: 'Remove'}]}
-      onSelect={onSelect}
+      items={[{value: 'remove', label: 'Remove', onSelect}]}
       trigger="Actions"
       triggerLabel="Todo actions"
     />,
@@ -39,7 +44,7 @@ test('Dropdown selects an action and returns focus to its trigger', () => {
   Object.defineProperty(panel, 'hidePopover', {value: jest.fn()});
   expect(panel).toHaveAttribute('popover', 'auto');
   fireEvent.click(item);
-  expect(onSelect).toHaveBeenCalledWith('remove');
+  expect(onSelect).toHaveBeenCalled();
   expect(trigger).toHaveFocus();
 });
 

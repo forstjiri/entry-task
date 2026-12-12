@@ -6,6 +6,7 @@ import styles from './Dropdown.module.css';
 type DropdownItem = {
   value: string;
   label: ReactNode;
+  onSelect: () => void;
   variant?: 'default' | 'danger';
   disabled?: boolean;
 };
@@ -16,14 +17,12 @@ type DropdownProps = {
   items: DropdownItem[];
   defaultOpen?: boolean;
   onOpenChange?: (open: boolean) => void;
-  onSelect?: (value: string) => void;
 };
 
 export const Dropdown = ({
   defaultOpen = false,
   items,
   onOpenChange,
-  onSelect,
   trigger,
   triggerLabel,
 }: DropdownProps) => {
@@ -37,10 +36,10 @@ export const Dropdown = ({
     }
   }, [defaultOpen]);
 
-  const selectItem = (value: string) => {
+  const selectItem = (item: DropdownItem) => {
     panelRef.current?.hidePopover();
     triggerRef.current?.focus();
-    onSelect?.(value);
+    item.onSelect();
   };
 
   return (
@@ -68,7 +67,7 @@ export const Dropdown = ({
             <li key={item.value}>
               <Button
                 disabled={item.disabled}
-                onClick={() => selectItem(item.value)}
+                onClick={() => selectItem(item)}
                 type="button"
                 variant={item.variant === 'danger' ? 'menuItemDanger' : 'menuItem'}
                 fullWidth

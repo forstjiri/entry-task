@@ -1,0 +1,7 @@
+.alert {
+  font-size: var(--font-size-text-small);
+}
+
+.error {
+  color: var(--color-text-danger);
+}
