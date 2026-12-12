@@ -13,6 +13,8 @@
     "test": "npm run test:unit --",
     "test:unit": "jest --selectProjects unit",
     "test:integration": "jest --selectProjects integration --runInBand",
+    "openapi:generate": "openapi-typescript --output src/api/schema.d.ts",
+    "openapi:check": "npm run openapi:generate -- --check",
     "prettify": "prettier --write --config ./.prettierrc --ignore-path ./.prettierignore .",
     "eslint": "eslint --cache --fix -c ./.eslintrc.json .",
     "typecheck": "tsc --project tsconfig.json --noEmit",
@@ -22,6 +24,7 @@
   "dependencies": {
     "i18next": "^25.6.0",
     "i18next-browser-languagedetector": "^8.2.0",
+    "openapi-fetch": "^0.17.0",
     "react": "^19.2.0",
     "react-dom": "^19.2.0",
     "react-helmet-async": "^2.0.5",
@@ -66,6 +69,7 @@
     "eslint-plugin-simple-import-sort": "^14.0.0",
     "jest": "^29.7.0",
     "jest-environment-jsdom": "^29.7.0",
+    "openapi-typescript": "^7.13.0",
     "prettier": "^3.6.2",
     "typescript": "^5.9.3",
     "vite": "^6.4.1"
