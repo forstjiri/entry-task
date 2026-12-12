@@ -7,13 +7,25 @@ services:
       - ./backend/app:/app
     ports:
       - '127.0.0.1:${BACKEND_PORT:-8080}:8080'
+    env_file: .env
     environment:
       APP_ENV: dev
       COMPOSER_HOME: /tmp/composer
+    depends_on:
+      db:
+        condition: service_healthy
+    healthcheck:
+      test: ['CMD', 'php', '-r', '$$s=@fsockopen("127.0.0.1",8080); exit($$s ? 0 : 1);']
+      interval: 2s
+      timeout: 3s
+      retries: 15
+      start_period: 30s
     command:
       - sh
       - -c
-      - composer install --no-interaction && exec php -S 0.0.0.0:8080 -t public public/index.php
+      - >-
+        php bin/console doctrine:schema:validate --no-interaction &&
+        exec php -S 0.0.0.0:8080 -t public public/index.php
 
   frontend:
     image: node:22-alpine
@@ -29,3 +41,19 @@ services:
       - sh
       - -c
       - npm install && npm start -- --host 0.0.0.0
+
+  db:
+    image: postgres:18-alpine
+    env_file: .env
+    ports:
+      - '127.0.0.1:5432:5432'
+    volumes:
+      - postgres19_data:/var/lib/postgresql
+    healthcheck:
+      test: ['CMD', 'pg_isready', '-h', '127.0.0.1']
+      interval: 2s
+      timeout: 3s
+      retries: 15
+
+volumes:
+  postgres19_data:
