@@ -1,0 +1,16 @@
+nelmio_api_doc:
+  documentation:
+    info:
+      title: 'Zentask API'
+      version: '0.2.0'
+    components:
+      securitySchemes:
+        sessionCookie:
+          type: apiKey
+          in: cookie
+          name: zentask_session
+  areas:
+    path_patterns:
+      - '^/api/(?!doc(?:\.json)?$)'
+  html_config:
+    assets_mode: offline

@@ -1,0 +1,8 @@
+framework:
+  profiler:
+    enabled: true
+    excluded_paths:
+      - '^/api/auth(?:/|$)'
+
+web_profiler:
+  toolbar: true

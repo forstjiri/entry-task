@@ -1,0 +1,5 @@
+framework:
+  secret: '%env(default::APP_SECRET)%'
+  session:
+    enabled: true
+    name: zentask_session
