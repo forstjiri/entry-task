@@ -18,4 +18,15 @@ class UserRepository extends ServiceEntityRepository
     {
         parent::__construct($registry, User::class);
     }
+
+    public function getLastTodoNumberForUpdate(User $owner): int
+    {
+        return (int) $this->getEntityManager()->getConnection()->createQueryBuilder()
+            ->select('last_todo_number')
+            ->from('users')
+            ->where('id = :id')
+            ->setParameter('id', $owner->id)
+            ->forUpdate()
+            ->fetchOne();
+    }
 }
