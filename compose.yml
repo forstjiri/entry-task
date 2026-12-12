@@ -2,15 +2,25 @@ services:
   backend:
     build: ./backend
     pull_policy: build
-    user: '${LOCAL_UID:-1000}:${LOCAL_GID:-1000}'
+    # Install dependencies as the checkout owner, including on Linux hosts with UID != 1000.
+    entrypoint: &run-as-owner
+      - /bin/sh
+      - -ec
+      - 'exec su-exec "$${LOCAL_UID:-$$(stat -c %u /app)}:$${LOCAL_GID:-$$(stat -c %g /app)}" env HOME=/tmp "$$@"'
+      - --
     volumes:
       - ./backend/app:/app
     ports:
       - '127.0.0.1:${BACKEND_PORT:-8080}:8080'
-    env_file: .env
+    env_file:
+      - .env.template
+      - path: .env
+        required: false
     environment:
       APP_ENV: dev
       COMPOSER_HOME: /tmp/composer
+      LOCAL_UID: ${LOCAL_UID:-}
+      LOCAL_GID: ${LOCAL_GID:-}
     depends_on:
       db:
         condition: service_healthy
@@ -24,33 +34,49 @@ services:
       - sh
       - -c
       - >-
+        composer install --no-interaction --no-progress &&
+        php bin/console doctrine:schema:update --force --no-interaction &&
         php bin/console doctrine:schema:validate --no-interaction &&
         exec php -S 0.0.0.0:8080 -t public public/index.php
 
   frontend:
-    image: node:22-alpine
+    build:
+      context: .
+      dockerfile_inline: |
+        FROM node:22-alpine
+        RUN apk add --no-cache su-exec
     working_dir: /app
-    user: '${LOCAL_UID:-1000}:${LOCAL_GID:-1000}'
+    entrypoint: *run-as-owner
     volumes:
       - .:/app
     ports:
       - '127.0.0.1:${FRONTEND_PORT:-5173}:5173'
     environment:
-      HOME: /tmp
+      LOCAL_UID: ${LOCAL_UID:-}
+      LOCAL_GID: ${LOCAL_GID:-}
+    healthcheck:
+      test: ['CMD', 'wget', '-q', '--spider', 'http://127.0.0.1:5173/']
+      interval: 2s
+      timeout: 3s
+      retries: 15
+      start_period: 60s
     command:
       - sh
       - -c
-      - npm install && npm start -- --host 0.0.0.0
+      - npm ci && npm start -- --host 0.0.0.0
 
   db:
     image: postgres:18-alpine
-    env_file: .env
+    env_file:
+      - .env.template
+      - path: .env
+        required: false
     ports:
-      - '127.0.0.1:5432:5432'
+      - '127.0.0.1:${DB_PORT:-5432}:5432'
     volumes:
       - postgres19_data:/var/lib/postgresql
     healthcheck:
-      test: ['CMD', 'pg_isready', '-h', '127.0.0.1']
+      test: ['CMD-SHELL', 'pg_isready -h 127.0.0.1 -U "$$POSTGRES_USER" -d "$$POSTGRES_DB"']
       interval: 2s
       timeout: 3s
       retries: 15
