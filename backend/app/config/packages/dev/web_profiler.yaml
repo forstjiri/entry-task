@@ -1,0 +1,6 @@
+framework:
+  profiler:
+    enabled: true
+
+web_profiler:
+  toolbar: true
