@@ -4,12 +4,13 @@ declare(strict_types=1);
 
 namespace App\Entity;
 
+use App\Repository\TodoRepository;
 use DateTimeImmutable;
 use Doctrine\DBAL\Types\Types;
 use Doctrine\ORM\Mapping as ORM;
 use Symfony\Component\Uid\Uuid;
 
-#[ORM\Entity]
+#[ORM\Entity(repositoryClass: TodoRepository::class)]
 #[ORM\Table(name: 'todos')]
 #[ORM\UniqueConstraint(name: 'todos_user_id_todo_number_key', columns: ['user_id', 'todo_number'])]
 #[ORM\Index(
@@ -22,8 +23,8 @@ final class Todo
     #[ORM\Id]
     #[ORM\Column(
         type: Types::GUID,
-        columnDefinition: 'UUID DEFAULT gen_random_uuid() NOT NULL',
         options: ['default' => 'gen_random_uuid()'],
+        columnDefinition: 'UUID DEFAULT gen_random_uuid() NOT NULL',
     )]
     public readonly string $id;
 
@@ -33,8 +34,8 @@ final class Todo
     #[ORM\Column(
         name: 'created_at',
         type: Types::DATETIMETZ_IMMUTABLE,
-        columnDefinition: 'TIMESTAMPTZ DEFAULT now() NOT NULL',
         options: ['default' => 'now()'],
+        columnDefinition: 'TIMESTAMPTZ DEFAULT now() NOT NULL',
     )]
     public readonly DateTimeImmutable $createdAt;
 

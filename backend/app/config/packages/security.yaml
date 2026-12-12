@@ -1,0 +1,27 @@
+security:
+  password_hashers:
+    App\Entity\User: auto
+
+  providers:
+    users:
+      entity:
+        class: App\Entity\User
+        property: username
+
+  firewalls:
+    main:
+      lazy: true
+      provider: users
+      entry_point: App\Security\ApiAuthenticationEntryPoint
+      json_login:
+        check_path: auth_login
+      logout:
+        path: auth_logout
+        target: null
+        enable_csrf: false
+        delete_cookies:
+          zentask_session: { path: '/', samesite: lax }
+
+  access_control:
+    - { path: '^/api/todos(?:/|$)', roles: IS_AUTHENTICATED_FULLY }
+    - { path: '^/api/auth/me$', roles: IS_AUTHENTICATED_FULLY }
