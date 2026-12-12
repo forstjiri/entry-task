@@ -1,9 +1,12 @@
-import {useState} from 'react';
+import {type FormEvent, useState} from 'react';
 import {Helmet} from 'react-helmet-async';
 import {useTranslation} from 'react-i18next';
 import {Link} from 'react-router';
 
+import {ApiError} from '../api/client';
 import logo from '../assets/zentask-logo.svg';
+import {useAuth} from '../auth/AuthProvider';
+import {Alert} from '../design_components/Alert';
 import {Button} from '../design_components/Button';
 import {Card} from '../design_components/Card';
 import {FormField} from '../design_components/FormField';
@@ -15,8 +18,42 @@ export function AuthPage({mode}: {mode: 'login' | 'register'}) {
   const {t} = useTranslation();
   const [username, setUsername] = useState('');
   const [password, setPassword] = useState('');
+  const [pending, setPending] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const auth = useAuth();
   const otherMode = mode === 'login' ? 'register' : 'login';
   const action = t(`auth.${mode}.action`);
+
+  const errorMessage = (cause: unknown) => {
+    if (cause instanceof ApiError && cause.status !== null) {
+      if (cause.status === 401) {
+        return t('auth.errors.invalidCredentials');
+      }
+      if (cause.status === 409) {
+        return t('auth.errors.usernameTaken');
+      }
+      if (cause.status === 400 && cause.message) {
+        return cause.message;
+      }
+      return t('auth.errors.server');
+    }
+    return t(cause instanceof ApiError ? 'auth.errors.network' : 'auth.errors.server');
+  }; // TODO GLM
+
+  const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    if (pending) {
+      return;
+    }
+    setPending(true);
+    setError(null);
+    try {
+      await auth[mode]({username, password});
+    } catch (cause) {
+      setError(errorMessage(cause));
+      setPending(false);
+    }
+  };
 
   return (
     <main className={styles.page}>
@@ -27,12 +64,18 @@ export function AuthPage({mode}: {mode: 'login' | 'register'}) {
       <Card className={styles.card}>
         <h1 className={styles.heading}>{t(`auth.${mode}.heading`)}</h1>
         <p className={styles.intro}>{t(`auth.${mode}.intro`)}</p>
-        <form>
+        <form onSubmit={handleSubmit}>
+          {error && (
+            <Alert className={styles.error} type="error">
+              {error}
+            </Alert>
+          )}
           <FormField label={t('auth.username')} required>
             {(controlProps) => (
               <TextInput
                 {...controlProps}
                 autoComplete="username"
+                disabled={pending}
                 value={username}
                 onChange={(event) => setUsername(event.target.value)}
               />
@@ -44,9 +87,9 @@ export function AuthPage({mode}: {mode: 'login' | 'register'}) {
               <PasswordInput
                 {...controlProps}
                 autoComplete={mode === 'login' ? 'current-password' : 'new-password'}
+                disabled={pending}
                 showPasswordLabel={t('auth.showPassword')}
                 hidePasswordLabel={t('auth.hidePassword')}
-                visibilityToggleDisabled
                 value={password}
                 onChange={(event) => setPassword(event.target.value)}
               />
@@ -55,7 +98,7 @@ export function AuthPage({mode}: {mode: 'login' | 'register'}) {
 
           <Button
             type="submit"
-            disabled
+            disabled={pending}
             fullWidth
             endIcon={
               <span className={styles.arrow} aria-hidden="true">
@@ -63,7 +106,7 @@ export function AuthPage({mode}: {mode: 'login' | 'register'}) {
               </span>
             }
           >
-            {action}
+            {pending ? t('auth.pending') : action}
           </Button>
         </form>
 

@@ -2,7 +2,10 @@ import {fireEvent, render, screen} from '@testing-library/react';
 import {HelmetProvider} from 'react-helmet-async';
 import {MemoryRouter} from 'react-router';
 
+import {authApi} from './api/auth';
+import {ApiError} from './api/client';
 import App from './App';
+import {AuthProvider} from './auth/AuthProvider';
 
 import './i18n/i18n';
 
@@ -10,27 +13,107 @@ jest.mock('./assets/icons/icon-hide.svg', () => 'hide.svg');
 jest.mock('./assets/icons/icon-show.svg', () => 'show.svg');
 jest.mock('./assets/zentask-logo.svg', () => 'zentask-logo.svg');
 
-test('switches between login and registration without carrying credentials over', async () => {
+const anonymous = new ApiError('', 401);
+const alice = {id: '1', username: 'alice'};
+
+function renderApp(path = '/') {
   render(
     <HelmetProvider>
-      <MemoryRouter>
-        <App />
+      <MemoryRouter initialEntries={[path]}>
+        <AuthProvider>
+          <App />
+        </AuthProvider>
       </MemoryRouter>
     </HelmetProvider>,
   );
+}
 
-  expect(await screen.findByRole('button', {name: 'Log in'})).toBeDisabled();
-  const password = screen.getByLabelText(/Password/);
-  expect(password).toHaveAttribute('type', 'password');
-  expect(screen.getByRole('button', {name: 'Show password'})).toBeDisabled();
-  fireEvent.change(screen.getByRole('textbox', {name: 'Username'}), {target: {value: 'test-user'}});
-  fireEvent.change(password, {target: {value: 'test-password'}});
+function fill(username: string, password: string) {
+  fireEvent.change(screen.getByRole('textbox', {name: /Username/}), {target: {value: username}});
+  fireEvent.change(screen.getByLabelText(/Password/), {target: {value: password}});
+}
+
+beforeEach(() => {
+  jest.spyOn(authApi, 'me').mockRejectedValue(anonymous);
+});
+
+afterEach(() => {
+  jest.restoreAllMocks();
+});
+
+test('switches between login and registration without carrying credentials over', async () => {
+  renderApp();
+
+  expect(await screen.findByRole('button', {name: 'Log in'})).toBeEnabled();
+  fill('test-user', 'test-password');
+  expect(screen.getByLabelText(/Password/)).toHaveAttribute('type', 'password');
+  fireEvent.click(screen.getByRole('button', {name: 'Show password'}));
+  expect(screen.getByLabelText(/Password/)).toHaveAttribute('type', 'text');
 
   fireEvent.click(screen.getByRole('link', {name: 'Register'}));
-  expect(await screen.findByRole('button', {name: 'Register'})).toBeDisabled();
-  expect(screen.getByRole('textbox', {name: 'Username'})).toHaveValue('');
+  expect(await screen.findByRole('button', {name: 'Register'})).toBeEnabled();
+  expect(screen.getByRole('textbox', {name: /Username/})).toHaveValue('');
   expect(screen.getByLabelText(/Password/)).toHaveValue('');
 
   fireEvent.click(screen.getByRole('link', {name: 'Log in'}));
   expect(await screen.findByRole('button', {name: 'Log in'})).toBeVisible();
+});
+
+test.each([
+  {path: '/app', session: null, heading: /good to have you back/},
+  {path: '/login', session: alice, heading: 'Hello alice!'},
+])('$path shows $heading', async ({path, session, heading}) => {
+  if (session) {
+    jest.spyOn(authApi, 'me').mockResolvedValue(session);
+  }
+  renderApp(path);
+  expect(await screen.findByRole('heading', {name: heading})).toBeVisible();
+});
+
+test('registration signs in immediately and prevents duplicate submissions while pending', async () => {
+  let finish: (user: typeof alice) => void = () => {};
+  const pending = new Promise<typeof alice>((resolve) => (finish = resolve));
+  const register = jest.spyOn(authApi, 'register').mockReturnValue(pending);
+  renderApp('/register');
+  const button = await screen.findByRole('button', {name: 'Register'});
+  fill('alice', 'password-1');
+  const form = button.closest('form')!;
+  fireEvent.submit(form);
+  fireEvent.submit(form);
+
+  expect(button).toBeDisabled();
+  expect(register).toHaveBeenCalledTimes(1);
+  finish(alice);
+  expect(await screen.findByRole('heading', {name: 'Hello alice!'})).toBeVisible();
+});
+
+test.each([
+  [new ApiError('', 401), 'Invalid username or password.'],
+  [new ApiError('Network error', null), 'Could not reach the server'],
+] as const)('shows login feedback: %s', async (error, message) => {
+  jest.spyOn(authApi, 'login').mockRejectedValue(error);
+  renderApp('/login');
+  const button = await screen.findByRole('button', {name: 'Log in'});
+  fill('alice', 'password-1');
+  fireEvent.submit(button.closest('form')!);
+  expect(await screen.findByRole('alert')).toHaveTextContent(message);
+});
+
+test('a failing session check shows an error without redirecting to login', async () => {
+  jest.spyOn(authApi, 'me').mockRejectedValue(new ApiError('', 500));
+  renderApp('/app');
+  expect(await screen.findByRole('alert')).toHaveTextContent('could not check your session');
+  expect(screen.queryByRole('button', {name: 'Log in'})).not.toBeInTheDocument();
+});
+
+test('logout returns to login', async () => {
+  jest.spyOn(authApi, 'me').mockResolvedValue(alice);
+  jest.spyOn(authApi, 'logout').mockResolvedValue(undefined);
+  renderApp('/app');
+  const userMenu = await screen.findByRole('button', {name: 'User menu for alice'});
+  const menu = document.getElementById(userMenu.getAttribute('aria-controls')!)!;
+  Object.defineProperty(menu, 'hidePopover', {value: jest.fn()});
+  fireEvent.click(userMenu);
+  fireEvent.click(screen.getByRole('button', {name: 'Log out'}));
+  expect(await screen.findByRole('heading', {name: /good to have you back/})).toBeVisible();
 });

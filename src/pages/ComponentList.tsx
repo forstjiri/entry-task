@@ -1,3 +1,4 @@
+import {Alert} from '../design_components/Alert';
 import {Button} from '../design_components/Button';
 import {Card} from '../design_components/Card';
 import {Checkbox} from '../design_components/Checkbox';
@@ -16,6 +17,7 @@ import type {ComponentType} from 'react';
 type PreviewProps = Record<string, unknown>;
 
 const components = [
+  {name: 'Alert', component: Alert},
   {name: 'Button', component: Button},
   {name: 'Card', component: Card},
   {name: 'Checkbox', component: Checkbox},

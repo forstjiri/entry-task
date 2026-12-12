@@ -49,3 +49,7 @@
     padding: var(--spacing-lg);
   }
 }
+
+.error {
+  margin-bottom: var(--spacing-lg);
+}

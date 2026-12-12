@@ -2,8 +2,10 @@ import {Helmet} from 'react-helmet-async';
 import {useTranslation} from 'react-i18next';
 import {Navigate, Route, Routes} from 'react-router';
 
+import {GuestOnly, RequireAuth} from './auth/AuthGate';
 import {Card} from './design_components/Card';
 import {ContentWrap} from './design_components/ContentWrap';
+import {AppPage} from './pages/AppPage';
 import {AuthPage} from './pages/AuthPage';
 import {ComponentList} from './pages/ComponentList';
 
@@ -23,8 +25,13 @@ function App() {
       <ContentWrap>
         <Routes>
           <Route path="/" element={<Navigate to="/login" replace />} />
-          <Route path="/login" element={<AuthPage key="login" mode="login" />} />
-          <Route path="/register" element={<AuthPage key="register" mode="register" />} />
+          <Route element={<GuestOnly />}>
+            <Route path="/login" element={<AuthPage key="login" mode="login" />} />
+            <Route path="/register" element={<AuthPage key="register" mode="register" />} />
+          </Route>
+          <Route element={<RequireAuth />}>
+            <Route path="/app" element={<AppPage />} />
+          </Route>
           <Route path="/components" element={<ComponentList />} />
           <Route
             path="*"
