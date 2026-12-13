@@ -6,7 +6,10 @@ import {apiClient} from '../../src/api/client';
 
 // Every request goes to the Vite frontend origin and reaches the Symfony backend only through
 // Vite's /api proxy, exactly like the browser does. Run against `npm start` or the Compose frontend.
-const origin = process.env.FRONTEND_URL ?? 'http://127.0.0.1:5173';
+if (!process.env.API_URL || !process.env.FRONTEND_URL) {
+  throw new Error('Set API_URL and FRONTEND_URL to the isolated test stack.');
+}
+const origin = process.env.FRONTEND_URL;
 const credentials = () => ({username: `ui-${randomUUID()}`, password: 'a-test-password'});
 
 jest.setTimeout(15000);

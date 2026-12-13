@@ -2,7 +2,10 @@ import {randomUUID} from 'node:crypto';
 
 import {expect, jest, test} from '@jest/globals';
 
-const api = `${process.env.API_URL ?? 'http://127.0.0.1:8080'}/api`;
+if (!process.env.API_URL || !process.env.FRONTEND_URL) {
+  throw new Error('Set API_URL and FRONTEND_URL to the isolated test stack.');
+}
+const api = `${process.env.API_URL}/api`;
 const credentials = () => ({username: `test-${randomUUID()}`, password: 'a-test-password'});
 
 jest.setTimeout(15000);
