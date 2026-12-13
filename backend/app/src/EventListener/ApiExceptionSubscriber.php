@@ -24,7 +24,7 @@ final class ApiExceptionSubscriber implements EventSubscriberInterface
         $exception = $event->getThrowable();
         if (
             !$event->isMainRequest()
-            || !str_starts_with($event->getRequest()->getPathInfo(), '/api/')
+            || !str_starts_with(rawurldecode($event->getRequest()->getPathInfo()), '/api/')
             || !$exception instanceof HttpExceptionInterface
         ) {
             return;

@@ -11,6 +11,9 @@ function request(path: string, method: string, cookie?: string, body?: unknown) 
     throw new Error('Set API_URL and FRONTEND_URL to the isolated test stack.');
   }
   const headers = new Headers();
+  if (method !== 'GET') {
+    headers.set('Origin', new URL(api).origin);
+  }
   if (cookie) {
     headers.set('Cookie', cookie);
   }
@@ -83,6 +86,23 @@ test('lists only the owner’s tasks and hides foreign tasks from GET, PATCH and
   expect(await listTodos(first.cookie)).toEqual(
     expect.arrayContaining([expect.objectContaining(shared), expect.objectContaining(foreign)]),
   );
+});
+
+test('cross-origin writes leave tasks unchanged, including on encoded API paths', async () => {
+  const {cookie} = await createTodoOwner();
+  const task = await createTodo(cookie, 'Protected');
+  const headers = {
+    Cookie: cookie,
+    Origin: 'https://other.example',
+    'Content-Type': 'application/json',
+  };
+  const body = JSON.stringify({title: 'Rejected'});
+  const path = `${api}/todos/${task.key}`;
+  await expectApiError(await fetch(`${api}/todos`, {method: 'POST', headers, body}), 403);
+  await expectApiError(await fetch(path, {method: 'PATCH', headers, body}), 403);
+  const encoded = new URL(`/%61pi/todos/${task.key}`, api);
+  await expectApiError(await fetch(encoded, {method: 'DELETE', headers}), 403);
+  expect(await listTodos(cookie)).toEqual([expect.objectContaining(task)]);
 });
 
 test('rejects invalid create and patch payloads without changing the task', async () => {

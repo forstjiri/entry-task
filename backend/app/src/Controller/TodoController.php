@@ -58,6 +58,7 @@ final readonly class TodoController
             new OA\Response(response: 201, description: 'Task created', content: new Model(type: TodoResponse::class)),
             new OA\Response(response: 400, description: 'Invalid payload', content: new Model(type: ErrorResponse::class)),
             new OA\Response(response: 401, description: 'Authentication required', content: new Model(type: ErrorResponse::class)),
+            new OA\Response(response: 403, description: 'Same-origin request required', content: new Model(type: ErrorResponse::class)),
             new OA\Response(
                 response: 409, description: 'No more keys fit the configured digit count',
                 content: new Model(type: ErrorResponse::class),
@@ -149,6 +150,7 @@ final readonly class TodoController
             new OA\Response(response: 200, description: 'Task', content: new Model(type: TodoResponse::class)),
             new OA\Response(response: 400, description: 'Invalid payload', content: new Model(type: ErrorResponse::class)),
             new OA\Response(response: 401, description: 'Authentication required', content: new Model(type: ErrorResponse::class)),
+            new OA\Response(response: 403, description: 'Same-origin request required', content: new Model(type: ErrorResponse::class)),
             new OA\Response(response: 404, description: 'Task not found', content: new Model(type: ErrorResponse::class)),
             new OA\Response(response: 415, description: 'Request body must be JSON', content: new Model(type: ErrorResponse::class)),
         ],
@@ -208,6 +210,7 @@ final readonly class TodoController
         responses: [
             new OA\Response(response: 204, description: 'Task deleted'),
             new OA\Response(response: 401, description: 'Authentication required', content: new Model(type: ErrorResponse::class)),
+            new OA\Response(response: 403, description: 'Same-origin request required', content: new Model(type: ErrorResponse::class)),
             new OA\Response(response: 404, description: 'Task not found', content: new Model(type: ErrorResponse::class)),
         ],
     )]

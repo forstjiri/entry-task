@@ -17,7 +17,7 @@ function get(path: string, cookie?: string) {
 function post(path: string, body?: unknown, headers: Record<string, string> = {}) {
   return fetch(`${api}/auth/${path}`, {
     method: 'POST',
-    headers: {'Content-Type': 'application/json', ...headers},
+    headers: {Origin: new URL(api).origin, 'Content-Type': 'application/json', ...headers},
     body: JSON.stringify(body),
     redirect: 'manual',
   });
@@ -74,6 +74,25 @@ test('registration starts a session, logout ends it, and login issues a new cook
   const newCookie = readAndCheckSessionCookie(login);
   expect(newCookie).not.toBe(cookie);
   expect(await (await get('/auth/me', newCookie)).json()).toEqual(user);
+});
+
+test('rejected writes cannot register, sign in or end a session', async () => {
+  const account = credentials();
+  const foreign = {Origin: 'https://other.example'};
+  const rejected = await post('register', account, foreign);
+  expect(rejected.status).toBe(403);
+  expect(await rejected.json()).toEqual({error: expect.any(String)});
+
+  const registration = await post('register', account);
+  expect(registration.status).toBe(201);
+  const cookie = readAndCheckSessionCookie(registration);
+  const login = await post('login', account, foreign);
+  expect(login.status).toBe(403);
+  expect(login.headers.has('set-cookie')).toBe(false);
+
+  const logout = await post('logout', undefined, {Cookie: cookie, 'Sec-Fetch-Site': 'same-site'});
+  expect(logout.status).toBe(403);
+  expect((await get('/auth/me', cookie)).status).toBe(200);
 });
 
 test('only one registration succeeds for the same username', async () => {
