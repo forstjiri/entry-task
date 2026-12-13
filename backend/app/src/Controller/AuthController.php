@@ -44,6 +44,7 @@ final readonly class AuthController
                 content: new Model(type: UserResponse::class),
             ),
             new OA\Response(response: 400, description: 'Invalid payload', content: new Model(type: ErrorResponse::class)),
+            new OA\Response(response: 403, description: 'Same-origin request required', content: new Model(type: ErrorResponse::class)),
             new OA\Response(response: 409, description: 'Username already registered', content: new Model(type: ErrorResponse::class)),
             new OA\Response(response: 415, description: 'Request body must be JSON', content: new Model(type: ErrorResponse::class)),
         ],
@@ -81,6 +82,7 @@ final readonly class AuthController
             ),
             new OA\Response(response: 400, description: 'Invalid payload', content: new Model(type: ErrorResponse::class)),
             new OA\Response(response: 401, description: 'Invalid credentials', content: new Model(type: ErrorResponse::class)),
+            new OA\Response(response: 403, description: 'Same-origin request required', content: new Model(type: ErrorResponse::class)),
             new OA\Response(response: 415, description: 'Request body must be JSON', content: new Model(type: ErrorResponse::class)),
         ],
     )]
@@ -114,7 +116,10 @@ final readonly class AuthController
     #[OA\Post(
         summary: 'End the current session',
         security: [],
-        responses: [new OA\Response(response: 204, description: 'Session ended')],
+        responses: [
+            new OA\Response(response: 204, description: 'Session ended'),
+            new OA\Response(response: 403, description: 'Same-origin request required', content: new Model(type: ErrorResponse::class)),
+        ],
     )]
     public function logout(): Response
     {

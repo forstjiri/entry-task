@@ -3,6 +3,10 @@ nelmio_api_doc:
     info:
       title: 'Zentask API'
       version: '0.2.0'
+      description: >-
+        API writes require an Origin matching the request's scheme, host and port.
+        If Sec-Fetch-Site is present it must be same-origin. Browsers send these headers
+        automatically for same-origin writes, including from this Swagger UI.
     components:
       securitySchemes:
         sessionCookie:

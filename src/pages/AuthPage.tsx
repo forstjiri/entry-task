@@ -25,6 +25,7 @@ type AuthErrorStatus = Exclude<
 const authErrorHandlers: Record<AuthErrorStatus, (cause: ApiError, t: TFunction) => string> = {
   400: (cause, t) => cause.message || t('auth.errors.server'),
   401: (_cause, t) => t('auth.errors.invalidCredentials'),
+  403: (_cause, t) => t('auth.errors.server'),
   409: (_cause, t) => t('auth.errors.usernameTaken'),
   415: (_cause, t) => t('auth.errors.server'),
 };

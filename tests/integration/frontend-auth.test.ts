@@ -21,7 +21,7 @@ function auth(
   return fetch(`${origin}/api/auth/${path}`, {
     method,
     redirect: 'manual',
-    headers: body === undefined ? undefined : {'Content-Type': 'application/json'},
+    headers: method === 'POST' ? {Origin: origin, 'Content-Type': 'application/json'} : undefined,
     body: JSON.stringify(body),
   });
 }
@@ -42,14 +42,15 @@ test('register, restore, logout and login work through the frontend origin', asy
   const body = credentials();
   const baseUrl = origin;
 
-  const registration = await apiClient.POST('/api/auth/register', {baseUrl, body});
+  const headers = {Origin: origin, 'Sec-Fetch-Site': 'same-origin'};
+  const registration = await apiClient.POST('/api/auth/register', {baseUrl, body, headers});
   expect(registration.response.status).toBe(201);
   const user = registration.data;
   expect(user).toEqual({id: expect.any(String), username: body.username});
 
   const cookie = registration.response.headers.get('set-cookie')?.split(';')[0];
   expect(cookie).toMatch(/^zentask_session=/);
-  const sessionRequest = {baseUrl, headers: {Cookie: cookie}};
+  const sessionRequest = {baseUrl, headers: {...headers, Cookie: cookie}};
   const restored = await apiClient.GET('/api/auth/me', sessionRequest);
   expect(restored.response.status).toBe(200);
   expect(restored.data).toEqual(user);
@@ -60,7 +61,7 @@ test('register, restore, logout and login work through the frontend origin', asy
   expect(expired.response.status).toBe(401);
   expect(expired.error).toEqual({error: expect.any(String)});
 
-  const login = await apiClient.POST('/api/auth/login', {baseUrl, body});
+  const login = await apiClient.POST('/api/auth/login', {baseUrl, body, headers});
   expect(login.response.status).toBe(200);
   expect(login.data).toEqual(user);
   const fresh = login.response.headers.get('set-cookie')?.split(';')[0];
@@ -111,4 +112,10 @@ describe('failures reach the frontend origin with their status and {error} body'
 
 test('logging out without a session is harmless', async () => {
   expect((await auth('logout', {method: 'POST'})).status).toBe(204);
+});
+
+test('Vite does not supply a missing Origin for API writes', async () => {
+  const response = await fetch(`${origin}/api/auth/logout`, {method: 'POST'});
+  expect(response.status).toBe(403);
+  expect(await response.json()).toEqual({error: expect.any(String)});
 });

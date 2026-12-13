@@ -19,7 +19,10 @@ Compose installs dependencies and prepares the database. No `.env` file is requi
 
 ## How it works
 
-The app and Swagger UI use a session cookie and fetch a CSRF token before each write.
+The app and Swagger UI use a session cookie. To prevent CSRF, API writes require
+a matching `Origin` and, when present, `Sec-Fetch-Site: same-origin`. Browsers
+send these headers automatically; command-line clients must set `Origin` to
+the API's scheme, host and port (for example `http://127.0.0.1:8080`).
 
 Each user has a separate task counter. The API locks the user's row and saves the
 new counter and task in one transaction. Deleting a task never frees its key.

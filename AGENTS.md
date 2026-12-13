@@ -9,7 +9,7 @@ See [README.md](README.md) for startup. Keep `docker compose up` working on a cl
 ## Rules
 
 - Authenticate with the HttpOnly session cookie. Never store tokens in `localStorage`.
-- Before each API write, fetch `GET /api/auth/csrf` in the same session and send `X-CSRF-Token`. Reject invalid tokens with JSON `403` before side effects, including login and logout.
+- Require a matching `Origin` on API writes. If `Sec-Fetch-Site` is present, require `same-origin`. Reject failures with JSON `403` before side effects, including login and logout.
 - Scope every todo query to the current user. Return `404` for another user's task.
 - Generate sequential keys per user in PHP. Lock the owner row and persist the counter and task together. Never reuse keys or use database sequences, triggers or auto-increment for them.
 - Do not commit unless asked. Report which checks ran and any failures.
