@@ -20,7 +20,7 @@ export function NewTodoPage() {
         discardLabel={t('todoForm.cancel')}
         heading={t('todoForm.newHeading')}
         initial={{title: '', description: ''}}
-        onDiscard={() => void navigate('/app')}
+        onExit={() => void navigate('/app')}
         onSave={(draft) => todosApi.create(normalizeDraft(draft))}
         submitLabel={t('todoForm.create')}
       />
@@ -48,7 +48,7 @@ export function EditTodoPage() {
         heading={todo.title}
         initial={draftFromTodo(todo)}
         key={todo.key}
-        onDiscard={backToList}
+        onExit={backToList}
         onSave={(draft) => todosApi.update(todo.key, normalizeDraft(draft))}
         submitLabel={t('todoForm.save')}
         todoKey={todo.key}

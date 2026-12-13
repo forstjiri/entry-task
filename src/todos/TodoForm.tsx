@@ -18,14 +18,14 @@ type TodoFormProps = {
   submitLabel: string;
   discardLabel: string;
   onSave: (draft: TodoDraft) => Promise<unknown>;
-  onDiscard: () => void;
+  onExit: () => void;
 };
 
 export function TodoForm({
   discardLabel,
   heading,
   initial,
-  onDiscard,
+  onExit,
   onSave,
   submitLabel,
   todoKey,
@@ -35,9 +35,10 @@ export function TodoForm({
   const failureMessage = useFailureMessage();
   const [title, setTitle] = useState(initial.title);
   const [description, setDescription] = useState(initial.description);
-  const [titleMissing, setTitleMissing] = useState(false);
   const [pending, setPending] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const hasChanges = title !== initial.title || description !== initial.description;
+  const canSave = !pending && title.trim() !== '' && hasChanges;
 
   const mounted = useRef(false);
 
@@ -48,13 +49,15 @@ export function TodoForm({
     };
   }, []);
 
+  const discardChanges = () => {
+    setTitle(initial.title);
+    setDescription(initial.description);
+    setError(null);
+  };
+
   const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
-    if (pending) {
-      return;
-    }
-    if (!title.trim()) {
-      setTitleMissing(true);
+    if (!canSave) {
       return;
     }
     setPending(true);
@@ -73,7 +76,7 @@ export function TodoForm({
     }
     invalidateTodos(todoKey);
     if (mounted.current) {
-      onDiscard();
+      onExit();
     }
   };
 
@@ -83,7 +86,7 @@ export function TodoForm({
         <Button
           aria-label={t('todos.back')}
           disabled={pending}
-          onClick={onDiscard}
+          onClick={onExit}
           type="button"
           variant="secondary"
         >
@@ -97,20 +100,13 @@ export function TodoForm({
           {error}
         </Alert>
       )}
-      <FormField
-        error={titleMissing ? t('todoForm.required') : undefined}
-        label={t('todoForm.name')}
-        required
-      >
+      <FormField label={t('todoForm.name')} required>
         {(controlProps) => (
           <TextInput
             {...controlProps}
             disabled={pending}
             value={title}
-            onChange={(event) => {
-              setTitle(event.target.value);
-              setTitleMissing(false);
-            }}
+            onChange={(event) => setTitle(event.target.value)}
           />
         )}
       </FormField>
@@ -125,10 +121,15 @@ export function TodoForm({
         )}
       </FormField>
       <div className={styles.formActions}>
-        <Button disabled={pending} onClick={onDiscard} type="button" variant="secondary">
+        <Button
+          disabled={pending}
+          onClick={todoKey ? discardChanges : onExit}
+          type="button"
+          variant="secondary"
+        >
           {discardLabel}
         </Button>
-        <Button disabled={pending} type="submit">
+        <Button disabled={!canSave} type="submit">
           {pending ? t('todoForm.saving') : `${submitLabel} →`}
         </Button>
       </div>

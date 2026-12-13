@@ -137,12 +137,64 @@ test('creates a task and shows it in the list', async () => {
 
   expect(await screen.findByTestId('empty-list')).toBeVisible();
   fireEvent.click(screen.getByRole('button', {name: /Add task/}));
-  fireEvent.change(await screen.findByRole('textbox', {name: /Task name/}), {
-    target: {value: task.title},
-  });
-  fireEvent.click(screen.getByRole('button', {name: /Create task/}));
+  const title = await screen.findByRole('textbox', {name: /Task name/});
+  const create = screen.getByRole('button', {name: /Create task/});
+  expect(create).toBeDisabled();
+  fireEvent.change(title, {target: {value: '   '}});
+  expect(create).toBeDisabled();
+  fireEvent.submit(create.closest('form')!);
+  expect(createTodo).not.toHaveBeenCalled();
+
+  fireEvent.change(title, {target: {value: task.title}});
+  expect(create).toBeEnabled();
+  fireEvent.click(create);
 
   expect(await screen.findByText(task.title)).toBeVisible();
   expect(screen.getByRole('heading', {name: 'Hello alice!'})).toBeVisible();
   expect(createTodo).toHaveBeenCalledWith({title: task.title, description: null});
+});
+
+test('only saves changed task fields and discards edits without leaving the form', async () => {
+  const task = {
+    key: 'ZEN00001',
+    title: 'Review notes',
+    description: 'Check the release checklist',
+    completed: false,
+    createdAt: '2026-01-01T00:00:00Z',
+  };
+  const updated = {...task, description: null};
+  jest.spyOn(authApi, 'me').mockResolvedValue(alice);
+  jest.spyOn(todosApi, 'get').mockResolvedValue(task);
+  jest.spyOn(todosApi, 'list').mockResolvedValue([updated]);
+  const updateTodo = jest.spyOn(todosApi, 'update').mockResolvedValue(updated);
+  renderApp(`/app/todos/${task.key}`);
+
+  fireEvent.click(await screen.findByRole('button', {name: /Edit/}));
+  const title = await screen.findByRole('textbox', {name: /Task name/});
+  const description = screen.getByRole('textbox', {name: /Description/});
+  const save = screen.getByRole('button', {name: /Save changes/});
+  expect(save).toBeDisabled();
+  fireEvent.submit(save.closest('form')!);
+  expect(updateTodo).not.toHaveBeenCalled();
+
+  fireEvent.change(title, {target: {value: 'Updated notes'}});
+  expect(save).toBeEnabled();
+  fireEvent.change(title, {target: {value: task.title}});
+  expect(save).toBeDisabled();
+
+  fireEvent.change(title, {target: {value: 'Updated notes'}});
+  fireEvent.change(description, {target: {value: ''}});
+  fireEvent.click(screen.getByRole('button', {name: 'Discard changes'}));
+  expect(title).toBeVisible();
+  expect(title).toHaveValue(task.title);
+  expect(description).toHaveValue(task.description);
+  expect(save).toBeDisabled();
+  expect(updateTodo).not.toHaveBeenCalled();
+
+  fireEvent.change(description, {target: {value: ''}});
+  expect(save).toBeEnabled();
+  fireEvent.click(save);
+  expect(await screen.findByRole('heading', {name: 'Hello alice!'})).toBeVisible();
+  expect(await screen.findByText(task.title)).toBeVisible();
+  expect(updateTodo).toHaveBeenCalledWith(task.key, {title: task.title, description: null});
 });
