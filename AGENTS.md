@@ -1,37 +1,40 @@
-# AGENTS.md
+# Working on Zentask
 
-Guide for AI coding agents working in this repository.
+See [README.md](README.md) for startup. Keep `docker compose up` working on a clean clone.
 
-## Project
+- `src/` — React UI. Compare UI changes with `prototype/index.html` and reuse `src/design_components/` and `src/theme/tokens.module.css`.
+- `backend/app/` — Symfony API. Controllers and DTOs define the live OpenAPI contract.
+- `src/api/` — shared client and generated types. Never edit `schema.d.ts` by hand.
 
-Hiring entry task: candidates build a full-stack todo app ("Zentask"). This repo ships a frontend scaffold (React 19 + Vite + TypeScript, Jest installed) and a clickable prototype with mocked data. There is no backend: the candidate builds it (PHP strongly advised, Node/TypeScript acceptable). It must start with `docker compose up`, use cookie-based auth, and ship an OpenAPI schema. The candidate then builds the frontend against their own API, matching the prototype.
+## Rules
 
-## Structure
+- Authenticate with the HttpOnly session cookie. Never store tokens in `localStorage`.
+- Before each API write, fetch `GET /api/auth/csrf` in the same session and send `X-CSRF-Token`. Reject invalid tokens with JSON `403` before side effects, including login and logout.
+- Scope every todo query to the current user. Return `404` for another user's task.
+- Generate sequential keys per user in PHP. Lock the owner row and persist the counter and task together. Never reuse keys or use database sequences, triggers or auto-increment for them.
+- Do not commit unless asked. Report which checks ran and any failures.
 
-- `src/` - React + TypeScript frontend source
-- `src/theme/tokens.ts` - design tokens (colors, typography)
-- `prototype/index.html` - clickable prototype with mocked data; the target UI
-- `README.md` - the assignment brief and submission checklist
+## Verification
 
-## Commands
+**Frontend:** `npm run lint && npm run format:check && npm run typecheck && npm test`.
+Check loading, error and success states for changed flows.
 
-- `npm start` - run the dev server (Vite, http://localhost:5173)
-- `npm test` - run unit tests (Jest)
-- `npm run lint` - eslint, check only
-- `npm run format:check` - prettier, check only
-- `npm run eslint` - lint (auto-fixes)
-- `npm run prettify` - format with Prettier (writes files)
-- `npm run typecheck` - TypeScript check, no emit
+**Backend:** use a disposable checkout without a local `.env`, a unique Compose project
+and unused ports. HTTP tests create users and tasks. For concurrent writes, set
+`PHP_CLI_SERVER_WORKERS=4` in the disposable checkout's `.env`.
 
-Code must pass eslint, prettier and typecheck:
-`npm run lint && npm run format:check && npm run typecheck && npm test`
+```sh
+export COMPOSE_PROJECT_NAME=zentask-test-$$ BACKEND_PORT=18171 FRONTEND_PORT=15171 DB_PORT=15471
+docker compose up -d --wait
+docker compose exec -T backend php bin/console lint:container
+docker compose exec -T backend php bin/console doctrine:schema:validate
+docker compose exec -T backend composer test
+API_URL=http://127.0.0.1:18171 FRONTEND_URL=http://127.0.0.1:15171 npm run test:integration
+npm run openapi:check -- http://127.0.0.1:18171/api/doc.json
+docker compose down --volumes
+```
 
-## Links
-
-- [README.md](./README.md)
-- [prototype/index.html](./prototype/index.html)
-
-## Before you start
-
-- Read README.md
-- Read prototype/index.html
+If the contract changed, run `npm run openapi:generate -- http://127.0.0.1:18171/api/doc.json`
+before the schema check and include the regenerated types. Run both sets of checks
+for cross-stack changes. Always tear down the disposable project, even after failure.
+Never run `make fresh-dev` against a developer's database: it deletes the volume.
