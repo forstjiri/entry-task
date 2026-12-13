@@ -1,9 +1,11 @@
+import {type TFunction} from 'i18next';
 import {type FormEvent, useState} from 'react';
 import {Helmet} from 'react-helmet-async';
 import {useTranslation} from 'react-i18next';
 import {Link} from 'react-router';
 
 import {ApiError} from '../api/client';
+import {type operations} from '../api/schema';
 import logo from '../assets/zentask-logo.svg';
 import {useAuth} from '../auth/AuthProvider';
 import {Alert} from '../design_components/Alert';
@@ -13,6 +15,35 @@ import {FormField} from '../design_components/FormField';
 import {PasswordInput} from '../design_components/PasswordInput';
 import {TextInput} from '../design_components/TextInput';
 import styles from './AuthPage.module.css';
+
+type AuthErrorStatus = Exclude<
+  | keyof operations['post_auth_login']['responses']
+  | keyof operations['post_auth_register']['responses'],
+  200 | 201
+>;
+
+const authErrorHandlers: Record<AuthErrorStatus, (cause: ApiError, t: TFunction) => string> = {
+  400: (cause, t) => cause.message || t('auth.errors.server'),
+  401: (_cause, t) => t('auth.errors.invalidCredentials'),
+  409: (_cause, t) => t('auth.errors.usernameTaken'),
+  415: (_cause, t) => t('auth.errors.server'),
+};
+
+function isAuthErrorStatus(status: number): status is AuthErrorStatus {
+  return Object.hasOwn(authErrorHandlers, status);
+}
+
+function authErrorMessage(cause: unknown, t: TFunction): string {
+  if (!(cause instanceof ApiError)) {
+    return t('auth.errors.server');
+  }
+  if (cause.status === null) {
+    return t('auth.errors.network');
+  }
+  return isAuthErrorStatus(cause.status)
+    ? authErrorHandlers[cause.status](cause, t)
+    : t('auth.errors.server');
+}
 
 export function AuthPage({mode}: {mode: 'login' | 'register'}) {
   const {t} = useTranslation();
@@ -24,22 +55,6 @@ export function AuthPage({mode}: {mode: 'login' | 'register'}) {
   const otherMode = mode === 'login' ? 'register' : 'login';
   const action = t(`auth.${mode}.action`);
 
-  const errorMessage = (cause: unknown) => {
-    if (cause instanceof ApiError && cause.status !== null) {
-      if (cause.status === 401) {
-        return t('auth.errors.invalidCredentials');
-      }
-      if (cause.status === 409) {
-        return t('auth.errors.usernameTaken');
-      }
-      if (cause.status === 400 && cause.message) {
-        return cause.message;
-      }
-      return t('auth.errors.server');
-    }
-    return t(cause instanceof ApiError ? 'auth.errors.network' : 'auth.errors.server');
-  }; // TODO GLM
-
   const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     if (pending) {
@@ -50,7 +65,7 @@ export function AuthPage({mode}: {mode: 'login' | 'register'}) {
     try {
       await auth[mode]({username, password});
     } catch (cause) {
-      setError(errorMessage(cause));
+      setError(authErrorMessage(cause, t));
       setPending(false);
     }
   };
