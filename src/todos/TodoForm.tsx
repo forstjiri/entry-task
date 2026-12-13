@@ -1,5 +1,6 @@
-import {type FormEvent, useState} from 'react';
+import {type FormEvent, useLayoutEffect, useRef, useState} from 'react';
 import {useTranslation} from 'react-i18next';
+import {useOutletContext} from 'react-router';
 
 import {Alert} from '../design_components/Alert';
 import {Button} from '../design_components/Button';
@@ -8,23 +9,44 @@ import {Textarea} from '../design_components/Textarea';
 import {TextInput} from '../design_components/TextInput';
 import styles from '../pages/Todos.module.css';
 import {type TodoDraft} from './todoUtils';
+import {invalidateTodos, useFailureMessage} from './useTodoData';
 
 type TodoFormProps = {
   initial: TodoDraft;
+  heading: string;
+  todoKey?: string;
   submitLabel: string;
   discardLabel: string;
-  /** Rejects with the message to show; the form keeps the user's input. */
-  onSubmit: (draft: TodoDraft) => Promise<void>;
+  onSave: (draft: TodoDraft) => Promise<unknown>;
   onDiscard: () => void;
 };
 
-export function TodoForm({discardLabel, initial, onDiscard, onSubmit, submitLabel}: TodoFormProps) {
+export function TodoForm({
+  discardLabel,
+  heading,
+  initial,
+  onDiscard,
+  onSave,
+  submitLabel,
+  todoKey,
+}: TodoFormProps) {
   const {t} = useTranslation();
+  const reportSavePending = useOutletContext<(pending: boolean) => void>();
+  const failureMessage = useFailureMessage();
   const [title, setTitle] = useState(initial.title);
   const [description, setDescription] = useState(initial.description);
   const [titleMissing, setTitleMissing] = useState(false);
   const [pending, setPending] = useState(false);
   const [error, setError] = useState<string | null>(null);
+
+  const mounted = useRef(false);
+
+  useLayoutEffect(() => {
+    mounted.current = true;
+    return () => {
+      mounted.current = false;
+    };
+  }, []);
 
   const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
@@ -36,17 +58,40 @@ export function TodoForm({discardLabel, initial, onDiscard, onSubmit, submitLabe
       return;
     }
     setPending(true);
+    reportSavePending(true);
     setError(null);
     try {
-      await onSubmit({title, description});
+      await onSave({title, description});
     } catch (cause) {
-      setError(cause instanceof Error ? cause.message : t('todos.errors.server'));
-      setPending(false);
+      if (mounted.current) {
+        setError(failureMessage(cause));
+        setPending(false);
+      }
+      return;
+    } finally {
+      reportSavePending(false);
+    }
+    invalidateTodos(todoKey);
+    if (mounted.current) {
+      onDiscard();
     }
   };
 
   return (
     <form noValidate onSubmit={handleSubmit}>
+      <div className={styles.formHead}>
+        <Button
+          aria-label={t('todos.back')}
+          disabled={pending}
+          onClick={onDiscard}
+          type="button"
+          variant="secondary"
+        >
+          ←
+        </Button>
+        <h1 className={styles.heading}>{heading}</h1>
+        {todoKey && <span className={styles.key}>{todoKey}</span>}
+      </div>
       {error && (
         <Alert className={styles.alert} type="error">
           {error}

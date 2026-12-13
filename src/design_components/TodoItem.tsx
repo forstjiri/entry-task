@@ -9,37 +9,35 @@ type TodoItemProps = {
   description?: ReactNode;
   checkboxLabel: string;
   completed: boolean;
-  actions?: ReactNode;
-  onCompletedChange: (completed: boolean) => void;
-  onOpen?: () => void;
+  rightSlotContent?: ReactNode;
+  onCheckboxClick: (completed: boolean) => void;
+  onCenterContentClick?: () => void;
 };
 
 export const TodoItem = ({
-  actions,
   checkboxLabel,
   completed,
   description,
   identifier,
-  onCompletedChange,
-  onOpen,
+  onCheckboxClick,
+  onCenterContentClick,
+  rightSlotContent,
   title,
 }: TodoItemProps) => (
-  <li className={styles.item} data-completed={completed}>
+  <div className={styles.item} data-completed={completed}>
     <Checkbox
       aria-label={checkboxLabel}
       checked={completed}
-      onChange={(event) => onCompletedChange(event.currentTarget.checked)}
+      onChange={(event) => onCheckboxClick(event.currentTarget.checked)}
     />
 
-    <div className={styles.content}>
+    <div
+      className={styles.content}
+      data-openable={onCenterContentClick ? true : undefined}
+      onClick={onCenterContentClick}
+    >
       <div className={styles.heading}>
-        {onOpen ? (
-          <button className={styles.open} onClick={onOpen} type="button">
-            {title}
-          </button>
-        ) : (
-          <span className={styles.title}>{title}</span>
-        )}
+        <span className={styles.title}>{title}</span>
 
         {identifier != null && <code className={styles.identifier}>{identifier}</code>}
       </div>
@@ -47,6 +45,6 @@ export const TodoItem = ({
       {description != null && <p className={styles.description}>{description}</p>}
     </div>
 
-    {actions && <div className={styles.actions}>{actions}</div>}
-  </li>
+    {rightSlotContent && <div className={styles.actions}>{rightSlotContent}</div>}
+  </div>
 );

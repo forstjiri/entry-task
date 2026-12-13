@@ -33,6 +33,12 @@ export type ListLoad = {status: 'loading'} | Failure | {status: 'ready'; todos: 
 
 type Settled<T> = {attempt: number; load: T};
 
+const todoChanges = new EventTarget();
+
+export function invalidateTodos(key?: string) {
+  todoChanges.dispatchEvent(new CustomEvent('change', {detail: key}));
+}
+
 export function useTodoList() {
   const failureMessage = useFailureMessage();
   const [attempt, setAttempt] = useState(0);
@@ -42,6 +48,11 @@ export function useTodoList() {
 
   useEffect(() => {
     const controller = new AbortController();
+    const invalidate = () => {
+      controller.abort();
+      setAttempt((current) => current + 1);
+    };
+    todoChanges.addEventListener('change', invalidate);
     void todosApi
       .list(controller.signal)
       .then(
@@ -53,14 +64,15 @@ export function useTodoList() {
           setSettled({attempt, load});
         }
       });
-    return () => controller.abort();
+    return () => {
+      todoChanges.removeEventListener('change', invalidate);
+      controller.abort();
+    };
   }, [attempt, failureMessage]);
 
   const load: ListLoad = settled?.attempt === attempt ? settled.load : {status: 'loading'};
-  const setTodos = (todos: readonly Todo[]) =>
-    setSettled({attempt, load: {status: 'ready', todos}});
   const retry = () => setAttempt((current) => current + 1);
-  return {load, setTodos, retry};
+  return {load, retry};
 }
 
 export type DetailLoad =
@@ -69,7 +81,7 @@ export type DetailLoad =
   | Failure
   | {status: 'ready'; todo: Todo};
 
-export function useTodo(key: string) {
+export function useTodo(key: string, {refreshOnMutation = false} = {}) {
   const failureMessage = useFailureMessage();
   const [attempt, setAttempt] = useState(0);
   const [settled, setSettled] = useState<
@@ -78,6 +90,13 @@ export function useTodo(key: string) {
 
   useEffect(() => {
     const controller = new AbortController();
+    const invalidate = (event: Event) => {
+      if (refreshOnMutation && (event as CustomEvent<string | undefined>).detail === key) {
+        controller.abort();
+        setAttempt((current) => current + 1);
+      }
+    };
+    todoChanges.addEventListener('change', invalidate);
     void todosApi
       .get(key, controller.signal)
       .then(
@@ -92,12 +111,16 @@ export function useTodo(key: string) {
           setSettled({key, attempt, load});
         }
       });
-    return () => controller.abort();
-  }, [key, attempt, failureMessage]);
+    return () => {
+      todoChanges.removeEventListener('change', invalidate);
+      controller.abort();
+    };
+  }, [key, attempt, failureMessage, refreshOnMutation]);
 
   const load: DetailLoad =
-    settled?.key === key && settled.attempt === attempt ? settled.load : {status: 'loading'};
-  const setTodo = (todo: Todo) => setSettled({key, attempt, load: {status: 'ready', todo}});
+    settled?.key === key && (settled.attempt === attempt || settled.load.status === 'ready')
+      ? settled.load
+      : {status: 'loading'};
   const retry = () => setAttempt((current) => current + 1);
-  return {load, setTodo, retry};
+  return {load, retry, refreshing: load.status === 'ready' && settled?.attempt !== attempt};
 }

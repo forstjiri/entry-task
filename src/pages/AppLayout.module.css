@@ -1,11 +1,21 @@
+.app {
+  line-height: 1.5;
+  margin-top: calc(-1 * var(--spacing-xl));
+}
+
 .top {
   align-items: center;
   display: flex;
   justify-content: space-between;
-  padding: var(--spacing-lg) 0;
+  padding: var(--spacing-xl) 0;
+}
+
+.userMenuWrap {
+  padding-block: 2px;
 }
 
 .logo {
+  display: block;
   height: 28px;
   width: auto;
 }

@@ -28,25 +28,28 @@ type ComponentDefaults = {
 };
 
 const previewTodo = (completed: boolean, title: string, identifier: string) =>
-  createElement(TodoItem, {
-    key: identifier,
-    actions: createElement(Dropdown, {
-      trigger: '⋮',
-      triggerLabel: 'Todo actions',
-      items: [
-        {value: 'complete', label: 'Complete', onSelect: () => {}},
-        {value: 'edit', label: 'Edit', onSelect: () => {}},
-        {value: 'delete', label: 'Delete', onSelect: () => {}, variant: 'danger'},
-      ],
+  createElement(
+    'li',
+    {key: identifier},
+    createElement(TodoItem, {
+      rightSlotContent: createElement(Dropdown, {
+        trigger: '⋮',
+        triggerLabel: 'Todo actions',
+        items: [
+          {value: 'complete', label: 'Complete', onSelect: () => {}},
+          {value: 'edit', label: 'Edit', onSelect: () => {}},
+          {value: 'delete', label: 'Delete', onSelect: () => {}, variant: 'danger'},
+        ],
+      }),
+      checkboxLabel: `Toggle ${title}`,
+      completed,
+      description: 'Lorem ipsum dolor sit amet, consectetur adipiscing elit.',
+      identifier,
+      onCheckboxClick: () => {},
+      onCenterContentClick: () => {},
+      title,
     }),
-    checkboxLabel: `Toggle ${title}`,
-    completed,
-    description: 'Lorem ipsum dolor sit amet, consectetur adipiscing elit.',
-    identifier,
-    onCompletedChange: () => {},
-    onOpen: () => {},
-    title,
-  });
+  );
 
 export const componentDefaults = {
   Alert: {children: 'Error message', type: 'error'},
@@ -83,7 +86,7 @@ export const componentDefaults = {
   TextInput: {placeholder: 'Text input', value: '', onChange: () => {}},
   Textarea: {placeholder: 'Textarea', value: '', onChange: () => {}},
   TodoItem: {
-    actions: createElement(Dropdown, {
+    rightSlotContent: createElement(Dropdown, {
       trigger: '⋮',
       triggerLabel: 'Todo actions',
       items: [
@@ -96,8 +99,8 @@ export const componentDefaults = {
     completed: false,
     description: 'Lorem ipsum dolor sit amet, consectetur adipiscing elit.',
     identifier: 'ZEN00001',
-    onCompletedChange: () => {},
-    onOpen: () => {},
+    onCheckboxClick: () => {},
+    onCenterContentClick: () => {},
     title: 'Meeting with the contributors',
   },
   TodoWrap: {
