@@ -10,6 +10,7 @@ import {AuthProvider} from './auth/AuthProvider';
 
 import './i18n/i18n';
 
+jest.mock('./assets/empty-todos.svg', () => 'empty-todos.svg');
 jest.mock('./assets/icons/icon-hide.svg', () => 'hide.svg');
 jest.mock('./assets/icons/icon-show.svg', () => 'show.svg');
 jest.mock('./assets/zentask-logo.svg', () => 'zentask-logo.svg');
@@ -119,4 +120,29 @@ test('logout returns to login', async () => {
   fireEvent.click(userMenu);
   fireEvent.click(screen.getByRole('button', {name: 'Log out'}));
   expect(await screen.findByRole('heading', {name: /good to have you back/})).toBeVisible();
+});
+
+test('creates a task and shows it in the list', async () => {
+  const task = {
+    key: 'ZEN00001',
+    title: 'Review notes',
+    description: null,
+    completed: false,
+    createdAt: '2026-01-01T00:00:00Z',
+  };
+  jest.spyOn(authApi, 'me').mockResolvedValue(alice);
+  jest.spyOn(todosApi, 'list').mockResolvedValueOnce([]).mockResolvedValue([task]);
+  const createTodo = jest.spyOn(todosApi, 'create').mockResolvedValue(task);
+  renderApp('/app');
+
+  expect(await screen.findByTestId('empty-list')).toBeVisible();
+  fireEvent.click(screen.getByRole('button', {name: /Add task/}));
+  fireEvent.change(await screen.findByRole('textbox', {name: /Task name/}), {
+    target: {value: task.title},
+  });
+  fireEvent.click(screen.getByRole('button', {name: /Create task/}));
+
+  expect(await screen.findByText(task.title)).toBeVisible();
+  expect(screen.getByRole('heading', {name: 'Hello alice!'})).toBeVisible();
+  expect(createTodo).toHaveBeenCalledWith({title: task.title, description: null});
 });

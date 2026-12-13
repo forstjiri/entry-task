@@ -6,6 +6,14 @@
   margin-bottom: var(--spacing-lg);
 }
 
+.headContent {
+  min-width: 0;
+}
+
+.headAction {
+  flex-shrink: 0;
+}
+
 .heading {
   font-size: var(--font-size-heading-3);
   font-weight: var(--font-weight-heading-1);
@@ -28,12 +36,13 @@
   text-align: center;
 }
 
-.empty strong {
+.emptyTitle {
   display: block;
   font-size: var(--font-size-text-small);
+  margin-top: var(--spacing-sm);
 }
 
-.empty span {
+.emptyText {
   color: var(--color-text-secondary);
   font-size: 12px;
 }
@@ -82,6 +91,10 @@
 }
 
 @media (max-width: 480px) {
+  div.listCard {
+    padding: var(--spacing-lg);
+  }
+
   .formActions {
     flex-direction: column-reverse;
   }

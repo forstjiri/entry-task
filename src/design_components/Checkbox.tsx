@@ -14,6 +14,7 @@ type CheckboxProps = Pick<
   | 'aria-label'
   | 'aria-labelledby'
   | 'aria-describedby'
+  | 'aria-disabled'
   | 'aria-errormessage'
   | 'aria-invalid'
 > & {

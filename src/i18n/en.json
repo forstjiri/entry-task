@@ -51,8 +51,6 @@
   "todo.notFound": "This task does not exist or is not available.",
   "todo.backToList": "Back to your tasks",
   "todo.noDescription": "No description.",
-  "todo.statusOpen": "Status: to do",
-  "todo.statusCompleted": "Status: completed",
   "todoForm.newHeading": "New task",
   "todoForm.name": "Task name",
   "todoForm.description": "Description (optional)",

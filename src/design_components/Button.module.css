@@ -29,6 +29,17 @@
   color: var(--color-text-danger);
 }
 
+.button--icon {
+  align-items: center;
+  background: var(--color-fill-gray);
+  border-radius: 50%;
+  color: var(--color-text-primary);
+  flex: none;
+  height: 28px;
+  padding: 0;
+  width: 28px;
+}
+
 .button--menu-trigger {
   background: transparent;
   border-radius: 0;
@@ -75,6 +86,12 @@
   background-color: var(--color-fill-gray-hover);
 }
 
+.button--icon:hover:not(:disabled) {
+  background-color: var(--color-fill-gray-hover);
+  box-shadow: none;
+  transform: none;
+}
+
 .button:hover:not(:disabled) {
   box-shadow: 0 2px 6px rgba(0, 17, 65, 0.18);
   transform: translateY(-1px);
@@ -102,6 +119,11 @@
 .button--menu-item:focus-visible,
 .button--menu-item-danger:focus-visible {
   outline-color: var(--color-border-brand);
+}
+
+.button--icon:focus-visible {
+  outline-color: var(--color-border-brand);
+  outline-offset: 2px;
 }
 
 .button:disabled {

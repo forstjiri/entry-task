@@ -67,25 +67,34 @@ test('PasswordInput toggles visibility and announces its state', () => {
   expect(toggle).toHaveAccessibleName('Hide password');
 });
 
-test('TodoItem exposes completion and open actions accessibly', () => {
-  const onCompletedChange = jest.fn();
-  const onOpen = jest.fn();
+test('TodoItem opens from the center content and keeps other controls separate', () => {
+  const onCheckboxClick = jest.fn();
+  const onCenterContentClick = jest.fn();
   render(
     <ul>
-      <TodoItem
-        checkboxLabel="Complete task"
-        completed
-        onCompletedChange={onCompletedChange}
-        onOpen={onOpen}
-        title="Task"
-      />
+      <li>
+        <TodoItem
+          checkboxLabel="Complete task"
+          completed
+          description="Task description"
+          onCheckboxClick={onCheckboxClick}
+          onCenterContentClick={onCenterContentClick}
+          rightSlotContent={<button type="button">Task actions</button>}
+          title="Task"
+        />
+      </li>
     </ul>,
   );
   const checkbox = screen.getByRole('checkbox', {name: 'Complete task'});
   expect(checkbox).toBeChecked();
   fireEvent.click(checkbox);
-  expect(onCompletedChange).toHaveBeenCalledWith(false);
-  const openButton = screen.getByRole('button', {name: 'Task'});
-  fireEvent.click(openButton);
-  expect(onOpen).toHaveBeenCalledTimes(1);
+  expect(onCheckboxClick).toHaveBeenCalledWith(false);
+  fireEvent.click(screen.getByRole('button', {name: 'Task actions'}));
+  expect(onCenterContentClick).not.toHaveBeenCalled();
+
+  fireEvent.click(screen.getByText('Task description'));
+  expect(onCenterContentClick).toHaveBeenCalledTimes(1);
+
+  fireEvent.click(screen.getByText('Task'));
+  expect(onCenterContentClick).toHaveBeenCalledTimes(2);
 });
