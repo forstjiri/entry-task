@@ -22,3 +22,31 @@ jobs:
       - run: npm run format:check
       - run: npm run typecheck
       - run: npm test
+
+  publish-openapi:
+    if: github.event_name == 'push'
+    needs: frontend-checks
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - name: Export OpenAPI schema
+        run: |
+          trap 'docker compose down --volumes' EXIT
+          docker compose up -d --wait backend
+          curl -fsS http://127.0.0.1:8080/api/doc.json -o "$RUNNER_TEMP/openapi.json"
+          jq -e '.openapi and (.paths | length > 0)' "$RUNNER_TEMP/openapi.json"
+      - name: Publish OpenAPI prerelease
+        env:
+          GH_REPO: ${{ github.repository }}
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          tag="openapi-$GITHUB_SHA"
+          if ! gh release view "$tag" > /dev/null 2>&1; then
+            gh release create "$tag" "$RUNNER_TEMP/openapi.json" \
+              --target "$GITHUB_SHA" --prerelease --latest=false \
+              --notes "OpenAPI schema from main."
+          fi
