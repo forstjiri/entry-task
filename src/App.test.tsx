@@ -4,6 +4,7 @@ import {MemoryRouter} from 'react-router';
 
 import {authApi} from './api/auth';
 import {ApiError} from './api/client';
+import {todosApi} from './api/todos';
 import App from './App';
 import {AuthProvider} from './auth/AuthProvider';
 
@@ -35,6 +36,7 @@ function fill(username: string, password: string) {
 
 beforeEach(() => {
   jest.spyOn(authApi, 'me').mockRejectedValue(anonymous);
+  jest.spyOn(todosApi, 'list').mockResolvedValue([]);
 });
 
 afterEach(() => {
@@ -111,6 +113,7 @@ test('logout returns to login', async () => {
   jest.spyOn(authApi, 'logout').mockResolvedValue(undefined);
   renderApp('/app');
   const userMenu = await screen.findByRole('button', {name: 'User menu for alice'});
+  expect(screen.getByRole('link', {name: 'Zentask'})).toHaveAttribute('href', '/app');
   const menu = document.getElementById(userMenu.getAttribute('aria-controls')!)!;
   Object.defineProperty(menu, 'hidePopover', {value: jest.fn()});
   fireEvent.click(userMenu);

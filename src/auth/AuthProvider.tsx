@@ -22,6 +22,8 @@ type AuthContextValue = {
   login: (credentials: Credentials) => Promise<void>;
   register: (credentials: Credentials) => Promise<void>;
   logout: () => Promise<void>;
+  /** Called when an API request reports that the session is gone (401). */
+  expireSession: () => void;
 };
 
 const AuthContext = createContext<AuthContextValue | null>(null);
@@ -58,7 +60,11 @@ export function AuthProvider({children}: {children: ReactNode}) {
     await authApi.logout();
     setState({status: 'anonymous'});
   }, []);
-  const value = useMemo(() => ({state, login, register, logout}), [state, login, register, logout]);
+  const expireSession = useCallback(() => setState({status: 'anonymous'}), []);
+  const value = useMemo(
+    () => ({state, login, register, logout, expireSession}),
+    [state, login, register, logout, expireSession],
+  );
 
   return <AuthContext value={value}>{children}</AuthContext>;
 }

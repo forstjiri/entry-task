@@ -5,9 +5,12 @@ import {Navigate, Route, Routes} from 'react-router';
 import {GuestOnly, RequireAuth} from './auth/AuthGate';
 import {Card} from './design_components/Card';
 import {ContentWrap} from './design_components/ContentWrap';
+import {AppLayout} from './pages/AppLayout';
 import {AppPage} from './pages/AppPage';
 import {AuthPage} from './pages/AuthPage';
 import {ComponentList} from './pages/ComponentList';
+import {TodoDetailPage} from './pages/TodoDetailPage';
+import {EditTodoPage, NewTodoPage} from './pages/TodoFormPage';
 
 function App() {
   const {i18n, t} = useTranslation();
@@ -30,7 +33,12 @@ function App() {
             <Route path="/register" element={<AuthPage key="register" mode="register" />} />
           </Route>
           <Route element={<RequireAuth />}>
-            <Route path="/app" element={<AppPage />} />
+            <Route element={<AppLayout />}>
+              <Route path="/app" element={<AppPage />} />
+              <Route path="/app/new" element={<NewTodoPage />} />
+              <Route path="/app/todos/:key" element={<TodoDetailPage />} />
+              <Route path="/app/todos/:key/edit" element={<EditTodoPage />} />
+            </Route>
           </Route>
           <Route path="/components" element={<ComponentList />} />
           <Route
