@@ -7,7 +7,6 @@ import App from './App';
 import {AuthProvider} from './auth/AuthProvider';
 
 import './i18n/i18n';
-import './theme/tokens.module.css';
 import './theme/global.css';
 
 createRoot(document.getElementById('root')!).render(

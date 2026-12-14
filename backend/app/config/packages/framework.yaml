@@ -1,5 +1,7 @@
 framework:
   secret: '%env(default::APP_SECRET)%'
+  trusted_proxies: 'REMOTE_ADDR'
+  trusted_headers: ['x-forwarded-for', 'x-forwarded-host', 'x-forwarded-proto', 'x-forwarded-port']
   session:
     enabled: true
     name: zentask_session
